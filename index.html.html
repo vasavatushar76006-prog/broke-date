@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Broke Date: will your money last till payday?</title>
+<meta name="claude:search" content="A free payday calculator with three checks. You enter your balance, bills and daily spending, and it shows the date your money runs out on a strip of days. Navy, yellow and white.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0d1b4c;--yellow:#ffd23f;--white:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--yellow);color:var(--navy);font:500 16px/1.5 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:480px;margin:auto;padding:24px 18px 40px}
+h1{font-size:clamp(34px,10vw,52px);line-height:1;margin:0 0 10px;font-weight:800}
+.card{background:var(--white);border-radius:18px;padding:18px;margin-top:18px}
+label{display:block;margin-bottom:12px}
+input[type=number]{display:block;width:100%;margin-top:4px;padding:12px;font:inherit;color:var(--navy);background:var(--white);border:2px solid var(--navy);border-radius:10px}
+input[type=range]{width:100%;accent-color:var(--navy)}
+button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;background:var(--navy);color:var(--yellow);font:800 18px 'Bricolage Grotesque',system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer}
+:focus-visible{outline:3px solid #3b6cff;outline-offset:2px}
+#out,#lock{background:var(--navy);color:var(--white)}
+#big{font-size:clamp(40px,13vw,64px);font-weight:800;line-height:1.05;color:var(--yellow)}
+#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}
+#days i{aspect-ratio:1;border-radius:6px;border:2px dashed var(--white)}
+#days i.ok{background:var(--yellow);border:0}
+#out input[type=range]{accent-color:var(--yellow)}
+#lock .btn{background:var(--yellow);color:var(--navy)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>When will you run out of money?</h1>
+<p>Four numbers. One date. You get <strong id="left">3</strong> free checks.</p>
+<div class="card" id="form">
+<label>Money you have right now ($)<input type="number" id="bal" min="0" inputmode="decimal" placeholder="600"></label>
+<label>Days until payday<input type="number" id="pay" min="1" max="62" inputmode="numeric" placeholder="14"></label>
+<label>Bills still due before then ($)<input type="number" id="bill" min="0" inputmode="decimal" placeholder="200"></label>
+<label>What you spend on a normal day ($)<input type="number" id="day" min="1" inputmode="decimal" placeholder="40"></label>
+<p id="err" role="alert"></p>
+<button id="go">Show my date</button>
+</div>
+<div class="card" id="out" hidden aria-live="polite">
+<div id="head"></div>
+<div id="big"></div>
+<div id="days"></div>
+<p id="msg"></p>
+<label>Cut daily spending by $<span id="cutv">0</span><input type="range" id="cut" min="0" value="0"></label>
+</div>
+<div class="card" id="lock" hidden>
+<h2>You’ve used your 3 free checks</h2>
+<p>Knowing the date is step one. The Budget Planner Bundle (Excel + Google Sheets, $9) helps you plan the whole month before it starts.</p>
+<a class="btn" id="buy" target="_blank" rel="noopener">Get the planner for $9</a>
+</div>
+<div class="card" id="offer">
+<h2>Know where your paycheck goes before it’s gone</h2>
+<p>The Budget Planner Bundle for Excel and Google Sheets is for you if money feels tight before payday, or you’re not sure where it went. Enter your income and bills before your next payday.</p>
+<a class="btn" href="https://payhip.com/b/o3fw2" target="_blank" rel="noopener">Get the planner for $9</a>
+</div>
+<p style="text-align:center"><a href="https://instagram.com/bytusharrco" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Follow @bytusharrco on Instagram for money tips</a></p>
+</main>
+<script>
+const STORE_URL="https://payhip.com/b/o3fw2";
+const $=id=>document.getElementById(id), KEY="brokeDateUses";
+let uses=0, data;
+try{uses=+localStorage.getItem(KEY)||0}catch(e){}
+$("buy").href=STORE_URL;
+function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("form").hidden=true;$("lock").hidden=false;$("offer").hidden=true}}
+function draw(){
+  const {bal,pay,bill,day}=data, cut=+$("cut").value, spend=day-cut, have=Math.max(0,bal-bill);
+  const last=spend>0?Math.floor(have/spend):pay, ok=bal>=bill&&last>=pay;
+  const d=new Date();d.setDate(d.getDate()+last);
+  $("cutv").textContent=cut;
+  $("head").textContent=ok?"You make it to payday with":bal<bill?"Your bills are already short by":"Your money runs out on";
+  $("big").textContent=ok?"$"+Math.floor(have-spend*pay):bal<bill?"$"+Math.ceil(bill-bal):d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  $("days").innerHTML=Array.from({length:pay},(_,i)=>`<i class="${i<last&&bal>=bill?"ok":""}"></i>`).join("");
+  $("msg").textContent=ok?"Every yellow day is covered.":`${pay-Math.min(last,pay)} days are not covered. To reach payday, spend no more than $${Math.floor(have/pay)} a day.`;
+}
+$("go").onclick=()=>{
+  const v=id=>$(id).value===""?NaN:+$(id).value;
+  data={bal:v("bal"),pay:Math.round(v("pay")),bill:v("bill"),day:v("day")};
+  if(!(data.bal>=0&&data.pay>=1&&data.pay<=62&&data.bill>=0&&data.day>0)){$("err").textContent="Fill in all four boxes. Payday must be 1 to 62 days away.";return}
+  $("err").textContent="";$("cut").max=Math.floor(data.day);$("cut").value=0;$("out").hidden=false;
+  uses++;try{localStorage.setItem(KEY,uses)}catch(e){}
+  draw();gate();$("out").scrollIntoView({behavior:"smooth"});
+};
+$("cut").oninput=draw;
+gate();
+</script>
+</body>
+</html>
