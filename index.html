@@ -52,11 +52,6 @@ button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;ba
 <p>Knowing the date is step one. The Budget Planner Bundle (Excel + Google Sheets, $9) helps you plan the whole month before it starts.</p>
 <a class="btn" id="buy" target="_blank" rel="noopener">Get the planner for $9</a>
 </div>
-<div class="card" id="offer">
-<h2>Know where your paycheck goes before it’s gone</h2>
-<p>The Budget Planner Bundle for Excel and Google Sheets is for you if money feels tight before payday, or you’re not sure where it went. Enter your income and bills before your next payday.</p>
-<a class="btn" href="https://payhip.com/b/o3fw2" target="_blank" rel="noopener">Get the planner for $9</a>
-</div>
 <p style="text-align:center"><a href="https://instagram.com/bytusharrco" target="_blank" rel="noopener" style="color:inherit;font-weight:800">Follow @bytusharrco on Instagram for money tips</a></p>
 </main>
 <script>
@@ -65,7 +60,7 @@ const $=id=>document.getElementById(id), KEY="brokeDateUses";
 let uses=0, data;
 try{uses=+localStorage.getItem(KEY)||0}catch(e){}
 $("buy").href=STORE_URL;
-function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("form").hidden=true;$("lock").hidden=false;$("offer").hidden=true}}
+function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("form").hidden=true;$("lock").hidden=false}}
 function draw(){
   const {bal,pay,bill,day}=data, cut=+$("cut").value, spend=day-cut, have=Math.max(0,bal-bill);
   const last=spend>0?Math.floor(have/spend):pay, ok=bal>=bill&&last>=pay;
