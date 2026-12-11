@@ -20,7 +20,7 @@ button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;ba
 :focus-visible{outline:3px solid #3b6cff;outline-offset:2px}
 #out,#lock{background:var(--navy);color:var(--white)}
 #big{font-size:clamp(40px,13vw,64px);font-weight:800;line-height:1.05;color:var(--yellow)}
-#days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0}
+#days{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:16px 0}
 #days i{aspect-ratio:1;border-radius:6px;border:2px dashed var(--white)}
 #days i.ok{background:var(--yellow);border:0}
 #out input[type=range]{accent-color:var(--yellow)}
@@ -60,7 +60,7 @@ const $=id=>document.getElementById(id), KEY="brokeDateUses";
 let uses=0, data;
 try{uses=+localStorage.getItem(KEY)||0}catch(e){}
 $("buy").href=STORE_URL;
-function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("form").hidden=true;$("lock").hidden=false}}
+function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("left").parentNode.textContent="Your 3 free checks are used.";$("form").hidden=true;$("lock").hidden=false}}
 function draw(){
   const {bal,pay,bill,day}=data, cut=+$("cut").value, spend=day-cut, have=Math.max(0,bal-bill);
   const last=spend>0?Math.floor(have/spend):pay, ok=bal>=bill&&last>=pay;
