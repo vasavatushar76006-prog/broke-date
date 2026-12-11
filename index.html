@@ -25,6 +25,7 @@ button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;ba
 #days i.ok{background:var(--yellow);border:0}
 #out input[type=range]{accent-color:var(--yellow)}
 #lock .btn{background:var(--yellow);color:var(--navy)}
+#out button{background:var(--yellow);color:var(--navy)}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -46,6 +47,7 @@ button,.btn{display:block;width:100%;padding:15px;border:0;border-radius:12px;ba
 <div id="days"></div>
 <p id="msg"></p>
 <label>Cut daily spending by $<span id="cutv">0</span><input type="range" id="cut" min="0" value="0"></label>
+<button id="next" hidden>Plan my next paycheck</button>
 </div>
 <div class="card" id="lock" hidden>
 <h2>You’ve used your 3 free checks</h2>
@@ -60,7 +62,9 @@ const $=id=>document.getElementById(id), KEY="brokeDateUses";
 let uses=0, data;
 try{uses=+localStorage.getItem(KEY)||0}catch(e){}
 $("buy").href=STORE_URL;
-function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("left").parentNode.textContent="Your 3 free checks are used.";$("form").hidden=true;$("lock").hidden=false}}
+function gate(){$("left").textContent=Math.max(0,3-uses);if(uses>=3){$("form").hidden=true;if($("out").hidden)offer();else $("next").hidden=false}}
+function offer(){const l=$("left");if(l)l.parentNode.textContent="Your 3 free checks are used.";$("out").hidden=true;$("lock").hidden=false;scrollTo(0,0)}
+$("next").onclick=offer;
 function draw(){
   const {bal,pay,bill,day}=data, cut=+$("cut").value, spend=day-cut, have=Math.max(0,bal-bill);
   const last=spend>0?Math.floor(have/spend):pay, ok=bal>=bill&&last>=pay;
